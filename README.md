@@ -20,6 +20,11 @@ suites run in.
   pdo_pgsql, pgsql and zip. mbstring too on 8.6, whose official image no longer compiles it in.
 * The Debian packages those extensions need at runtime (found by `ldd` at build time), `ca-certificates`, `curl`,
   `locales` and `supervisor`. Supervisor has no program: the application brings its own.
+* PHP is thread-safe (ZTS) on 8.6, like the official `php:8.6-apache` image since 8.6.0, whose non thread-safe variant
+  exists for `cli` alone. 8.4 stays non thread-safe. Apache keeps the prefork MPM on both. An extension an application
+  compiles on a `-dev` tag (`docker-php-ext-install`, `phpize`) is built for the PHP it serves.
+* On 8.6, APCu is built from a commit of its development branch, pinned in `.github/workflows/build.yml`, as no
+  release builds on 8.6 yet.
 * Apache modules `rewrite`, `headers` and `expires`; `ssl`, `status` and `autoindex` are off.
 * Apache serves `/var/www/html/public` alone, on port `$APACHE_PORT` (80 by default).
 * `/var/www/html` belongs to root (0755), with an empty `public/`.
@@ -38,7 +43,8 @@ Everything in `prod`, plus:
   (`/usr/src/php.tar.xz`), enough to build another extension on top with `docker-php-ext-install` or `phpize`;
 * ssh2, loaded;
 * Xdebug, compiled but disabled: its ini file waits in `/usr/local/etc/php/disabled/`, and
-  `php -d zend_extension=xdebug.so` loads it for one command;
+  `php -d zend_extension=xdebug.so` loads it for one command. On 8.6 it is built from a pinned commit of its
+  development branch (3.6.0alpha2-dev);
 * MailCatcher, with its dependencies at the versions of [`Gemfile.lock`](Gemfile.lock), and cron (a manual
   `bundle lock` passes `--add-checksums`, or the `CHECKSUMS` section disappears without a word);
 * Supervisor runs Apache, MailCatcher and cron: `CMD ["/usr/bin/supervisord"]`, ports 80 and 1080.
