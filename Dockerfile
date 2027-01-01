@@ -4,7 +4,7 @@
 
 ARG PHP_VERSION
 
-FROM composer/composer:2.11.2-bin@sha256:4eaf89f62eb9504807f2828f1829a71b7fcd202e89abe2f41c1fb2136068fbfb AS composer
+FROM composer/composer:2.11.4-bin@sha256:d3e0428ae2845c9a97ffc106720a3eacd8316729f976b760b29c226a84fce6af AS composer
 
 
 FROM php:${PHP_VERSION:?}-apache-trixie AS build
